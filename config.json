@@ -1,0 +1,118 @@
+// TLOU1 Trainer configuration. '//' comments are allowed.
+//
+// POINTER CHAIN FORMAT  {"base": "0x...", "offsets": ["0x..", ...]}
+//   addr = <exe module base> + base
+//   for each offset: addr = ReadPtr(addr) + offset      (final addr = where the value lives)
+//   With an empty offsets list the address is simply module_base + base.
+//   A chain with base 0 and no offsets counts as "not configured".
+//
+// CHEAT KINDS
+//   "freeze": every ~20 ms write `value` (type i32 | f32 | u8) to the chain's address.
+//             Multiplier cheats (defense_mult, damage_mult) write the UI slider value instead.
+//   "patch" : find `pattern` (hex bytes, ?? wildcard, first byte must be concrete) inside the
+//             game image, add `patchOffset`, verify the bytes there equal `original`, then
+//             write `patched` (same length). Disabling writes `original` back.
+//             If the bytes do not match (game updated) nothing is written.
+//   "value" : used by the inventory "Edit ..." adjusters: read/modify/write with min/max/step.
+//
+// Everything below ships UNCONFIGURED. Fill in values found with Cheat Engine / a debugger
+// for YOUR game build (see README.md). Unconfigured cheats are shown as "needs offset".
+{
+  "process": "tlou-i.exe",
+  "world": { "upAxis": 2, "unitScale": 1.0 },   // upAxis: 1 = Y-up, 2 = Z-up
+
+  "cheats": {
+    "god_mode":             { "kind": "freeze", "type": "u8",  "value": 1,     "target": { "base": "0x0", "offsets": [] } },
+    "unlimited_health":     { "kind": "freeze", "type": "f32", "value": 1000,  "target": { "base": "0x0", "offsets": [] } },
+    "unlimited_stamina":    { "kind": "freeze", "type": "f32", "value": 100,   "target": { "base": "0x0", "offsets": [] } },
+    "unlimited_ammo":       { "kind": "freeze", "type": "i32", "value": 99,    "target": { "base": "0x0", "offsets": [] } },
+    "no_reload":            { "kind": "patch", "pattern": "", "patchOffset": 0, "original": "", "patched": "" },
+    "flame_no_refill":      { "kind": "freeze", "type": "f32", "value": 100,   "target": { "base": "0x0", "offsets": [] } },
+    "super_sensitivity":    { "kind": "freeze", "type": "f32", "value": 3.0,   "target": { "base": "0x0", "offsets": [] } },
+    "no_recoil":            { "kind": "patch", "pattern": "", "patchOffset": 0, "original": "", "patched": "" },
+    "rapid_fire":           { "kind": "patch", "pattern": "", "patchOffset": 0, "original": "", "patched": "" },
+    "unlimited_blades":     { "kind": "freeze", "type": "i32", "value": 9,     "target": { "base": "0x0", "offsets": [] } },
+    "unlimited_durability": { "kind": "freeze", "type": "f32", "value": 100,   "target": { "base": "0x0", "offsets": [] } },
+    "defense_mult":         { "kind": "freeze", "type": "f32", "value": 1.0,   "target": { "base": "0x0", "offsets": [] } },
+
+    "unlimited_kits":       { "kind": "freeze", "type": "i32", "value": 9,     "target": { "base": "0x0", "offsets": [] } },
+    "unlimited_throwables": { "kind": "freeze", "type": "i32", "value": 9,     "target": { "base": "0x0", "offsets": [] } },
+    "ignore_crafting":      { "kind": "patch", "pattern": "", "patchOffset": 0, "original": "", "patched": "" },
+    "edit_supplements":     { "kind": "value", "type": "i32", "min": 0, "max": 9999, "step": 1, "target": { "base": "0x0", "offsets": [] } },
+    "edit_parts":           { "kind": "value", "type": "i32", "min": 0, "max": 9999, "step": 5, "target": { "base": "0x0", "offsets": [] } },
+    "edit_alcohol":         { "kind": "value", "type": "i32", "min": 0, "max": 99,   "step": 1, "target": { "base": "0x0", "offsets": [] } },
+    "edit_rags":            { "kind": "value", "type": "i32", "min": 0, "max": 99,   "step": 1, "target": { "base": "0x0", "offsets": [] } },
+    "edit_sugar":           { "kind": "value", "type": "i32", "min": 0, "max": 99,   "step": 1, "target": { "base": "0x0", "offsets": [] } },
+    "edit_explosives":      { "kind": "value", "type": "i32", "min": 0, "max": 99,   "step": 1, "target": { "base": "0x0", "offsets": [] } },
+    "edit_binding":         { "kind": "value", "type": "i32", "min": 0, "max": 99,   "step": 1, "target": { "base": "0x0", "offsets": [] } },
+    "edit_blades":          { "kind": "value", "type": "i32", "min": 0, "max": 99,   "step": 1, "target": { "base": "0x0", "offsets": [] } },
+
+    "one_hit_kill":         { "kind": "patch", "pattern": "", "patchOffset": 0, "original": "", "patched": "" },
+    "damage_mult":          { "kind": "freeze", "type": "f32", "value": 1.0,   "target": { "base": "0x0", "offsets": [] } }
+  },
+
+  // ---- ESP (Alt+E) -------------------------------------------------------------------------
+  // entityArray : chain whose final ADDRESS is the first element of an array of entity pointers
+  // entityCount : optional chain to an int32 count (otherwise maxEntities slots are scanned)
+  // posOffset   : offset of the float[3] world position inside an entity
+  // typeOffset  : offset of the int32 (or u8) type/faction id inside an entity
+  // healthOffset: optional offset of a float health (<= 0 means dead -> skipped)
+  // infectedTypes / humanTypes : type ids that classify an entity
+  // viewMatrix  : chain to 16 floats (world -> clip). columnMajor=false means row-major.
+  "esp": {
+    "entityArray":  { "base": "0x0", "offsets": [] },
+    "entityCount":  { "base": "0x0", "offsets": [] },
+    "maxEntities":  256,
+    "posOffset":    "0x0",
+    "typeOffset":   "0x0",
+    "typeType":     "i32",
+    "healthOffset": "0x0",
+    "infectedTypes": [],
+    "humanTypes":    [],
+    "viewMatrix":   { "base": "0x0", "offsets": [] },
+    "columnMajor":  false,
+    "entityHeight": 1.8
+  },
+
+  // ---- Player (needed for ESP distance and Drop-in-front) -----------------------------------
+  // position: address of float[3].  forward: address of a float[3] look vector (preferred),
+  // or yaw: address of a float yaw in radians (fallback).
+  "player": {
+    "position": { "base": "0x0", "offsets": [] },
+    "forward":  { "base": "0x0", "offsets": [] },
+    "yaw":      { "base": "0x0", "offsets": [] }
+  },
+
+  // ---- Weapon give / spawn -------------------------------------------------------------------
+  // giveSlot: chain to the memory cell that holds the equipped/primary weapon id.
+  // spawn   : EXPERIMENTAL. Calls a game function in the game process via a tiny x64 stub:
+  //             rcx = weapon id (integer), rdx = pointer to float[4] {x, y, z, 1}.
+  //           functionRva is relative to the exe module base. Leave enabled=false unless you have
+  //           reverse-engineered a function with exactly this shape.
+  "spawn": {
+    "enabled": false,
+    "functionRva": "0x0",
+    "giveSlot": { "base": "0x0", "offsets": [] },
+    "giveType": "i32",
+    "defaultDistance": 2.0
+  },
+
+  // Weapon ids are build-specific game ids: 0 = unknown. Rename / add / remove freely.
+  "weapons": [
+    { "name": "9mm Pistol",            "category": "Pistols",      "id": 0 },
+    { "name": "Revolver",              "category": "Revolvers",    "id": 0 },
+    { "name": "Pump Shotgun",          "category": "Shotguns",     "id": 0 },
+    { "name": "Double-Barrel Shotgun", "category": "Shotguns",     "id": 0 },
+    { "name": "Hunting Rifle",         "category": "Rifles",       "id": 0 },
+    { "name": "Bolt-Action Rifle",     "category": "Rifles",       "id": 0 },
+    { "name": "Bow",                   "category": "Bow",          "id": 0 },
+    { "name": "Flamethrower",          "category": "Flamethrower", "id": 0 },
+    { "name": "Machete",               "category": "Melee",        "id": 0 },
+    { "name": "Lead Pipe",             "category": "Melee",        "id": 0 },
+    { "name": "Axe",                   "category": "Melee",        "id": 0 },
+    { "name": "Molotov",               "category": "Throwables",   "id": 0 },
+    { "name": "Nail Bomb",             "category": "Throwables",   "id": 0 },
+    { "name": "Smoke Bomb",            "category": "Throwables",   "id": 0 },
+    { "name": "Brick",                 "category": "Throwables",   "id": 0 }
+  ]
+}
